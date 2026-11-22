@@ -4,9 +4,12 @@ It runs on the server only; players don't install it.
 
 ## Pages
 
+- [[Installation and First Start]]: putting it on a server and checking it works
 - [[Commands]]: inspect mode, lookups and status
 - [[Permissions]]: permission nodes and which permission mod EventTrail uses
-- [[Storage]]: SQLite, MySQL and PostgreSQL, and how entries are kept
+- [[Storage]]: SQLite, MySQL and PostgreSQL, the spool, and keeping and removing old entries
+- [[Configuration]]: every setting in the server's settings file
 - [[When Recording Stops]]: what to do if EventTrail stops recording
-- [[Configuration]]: the server's settings file
+- [[Reading the Status Output]]: what `/eventtrail status` tells you
+- [[Common Questions]]
 - [[Building from Source]]
