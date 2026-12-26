@@ -4,6 +4,8 @@
 ### [[Installation and First Start]]
 ### [[Commands]]
 ### [[Permissions]]
+### [[Known Limits]]
+### [[Supported Mods]]
 ### [[Storage]]
 ### [[Configuration]]
 ### [[When Recording Stops]]
