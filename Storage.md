@@ -2,13 +2,81 @@ EventTrail can store its records in:
 
 - **SQLite**, the default, with no database server to set up;
 - **MySQL Server 8.4 or newer**; and
-- **PostgreSQL** (tested with version 17).
+- **PostgreSQL 13 or newer** (tested with version 17).
 
 MariaDB is not supported. The JDBC drivers and connection pool are inside the EventTrail jar.
 
 ## MySQL and PostgreSQL
 
-Create an empty database, and a database user with all rights on it. EventTrail makes its own tables. On PostgreSQL, make that user the owner of the database. The [README](https://github.com/BetaPetey/EventTrail#database-setup) has examples to copy.
+EventTrail needs an empty database and a user for it. It makes its own tables.
+
+### Set up MySQL
+
+1. On the computer with the database, open MySQL's console. On Linux, type `sudo mysql`, or `mysql -u root -p` if that's refused. On Windows, open "MySQL Command Line Client" from the Start menu.
+2. Choose a password with only letters and digits. Write it in place of `choose-a-password`, and paste these three lines:
+
+~~~sql
+CREATE DATABASE eventtrail;
+CREATE USER 'eventtrail'@'%' IDENTIFIED BY 'choose-a-password';
+GRANT ALL PRIVILEGES ON eventtrail.* TO 'eventtrail'@'%';
+~~~
+
+It has to say `Query OK` three times.
+
+3. Stop the Minecraft server and open `config/eventtrail-server.properties`. Change these lines. They're already in the file, so don't add them a second time:
+
+~~~properties
+database.backend=mysql
+database.serverId=survival
+database.mysql.host=127.0.0.1
+database.mysql.port=3306
+database.mysql.database=eventtrail
+database.mysql.username=eventtrail
+database.mysql.password=choose-a-password
+~~~
+
+- `database.serverId` is a name for this Minecraft server. Choose one and never change it.
+- `database.mysql.host` stays `127.0.0.1` if the database runs on the same computer. Otherwise, write that computer's address.
+
+4. Start the Minecraft server and type `/eventtrail status`. It should say `Recording: Available for new events`.
+
+### Set up PostgreSQL
+
+1. On the computer with the database, open PostgreSQL's console. On Linux, type `sudo -u postgres psql`. On Windows, open "SQL Shell (psql)" from the Start menu, press Enter at each question, and type the password you chose when you installed PostgreSQL.
+2. Choose a password with only letters and digits. Write it in place of `choose-a-password`, and paste these two lines:
+
+~~~sql
+CREATE ROLE eventtrail LOGIN PASSWORD 'choose-a-password';
+CREATE DATABASE eventtrail OWNER eventtrail ENCODING 'UTF8' TEMPLATE template0;
+~~~
+
+It has to say `CREATE ROLE` and `CREATE DATABASE`.
+
+3. Stop the Minecraft server and open `config/eventtrail-server.properties`. Change these lines. They're already in the file, so don't add them a second time:
+
+~~~properties
+database.backend=postgresql
+database.serverId=survival
+database.postgresql.host=127.0.0.1
+database.postgresql.port=5432
+database.postgresql.database=eventtrail
+database.postgresql.username=eventtrail
+database.postgresql.password=choose-a-password
+~~~
+
+- `database.serverId` is a name for this Minecraft server. Choose one and never change it.
+- `database.postgresql.host` stays `127.0.0.1` if the database runs on the same computer. Otherwise, write that computer's address.
+
+4. Start the Minecraft server and type `/eventtrail status`. It should say `Recording: Available for new events`.
+
+### If the database runs on another computer
+
+- **MySQL:** the setting `bind-address` often allows connections only from the same computer (`127.0.0.1`). Set it to the address of the computer with the database, and restart MySQL. To let in only your Minecraft server, write its address in place of `%` in both lines of the example.
+- **PostgreSQL:** set `listen_addresses` in `postgresql.conf` to the address of the computer with the database. Then add a line to `pg_hba.conf` with your Minecraft server's address, such as `host eventtrail eventtrail 192.168.1.20/32 scram-sha-256`, and restart PostgreSQL.
+- Open the port in the firewall only for your Minecraft server: 3306 for MySQL, 5432 for PostgreSQL.
+- Switch on TLS, as shown further down. Otherwise, the entries travel through the network unencrypted.
+
+### Good to know about MySQL and PostgreSQL
 
 Set `database.backend` to `mysql` or `postgresql`, fill in that backend's host, port, database, username and password, and set `database.serverId`. The server ID is required for MySQL and PostgreSQL even when only one Minecraft server uses the database; it can be up to 64 characters. When several Minecraft servers share one database, give each a different `database.serverId`, or their histories can mix. Do not change it later: entries saved under the old ID are no longer shown. A new world is the one exception: stop the server first, and give it a new `database.serverId` or a new, empty database. Otherwise entries from the old world still show up at the same coordinates. If the host, database name or username is blank, or if the host has a port or a slash in it, the Minecraft server starts, but nothing is recorded: the server log says `STORAGE_INIT_FAILED`. The port has its own setting.
 
