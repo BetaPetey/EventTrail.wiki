@@ -2,7 +2,7 @@ EventTrail is a server-side audit-logging mod for Minecraft 1.21.1 on NeoForge. 
 
 It runs on the server only; players don't install it.
 
-EventTrail is in alpha, and it doesn't log everything in every mod yet. See [[Supported Mods]] and [[Known Limits]].
+EventTrail is in alpha, and it doesn't log everything in every mod yet.
 
 ## Pages
 
